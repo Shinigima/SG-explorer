@@ -1,0 +1,12 @@
+diff --git a/app/build.gradle b/app/build.gradle
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -209,7 +209,7 @@
+ // Compile the single ARM64 Rust engine into the APK. The generated JNI library is
+ // kept under build/ so it never pollutes the source tree.
+ def rustJniLibsDir = layout.buildDirectory.dir('generated/rustJniLibs')
+-android.sourceSets.main.jniLibs.srcDir(rustJniLibsDir)
++android.sourceSets.main.jniLibs.srcDir(rustJniLibsDir.get().asFile)
+ 
+ tasks.register('buildRustCore', Exec) {
+     def outputDir = rustJniLibsDir.get().asFile
