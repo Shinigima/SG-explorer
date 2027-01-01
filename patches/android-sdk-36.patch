@@ -1,0 +1,15 @@
+diff --git a/app/build.gradle b/app/build.gradle
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -10,8 +10,7 @@
+ android {
+     namespace 'me.zhanghai.android.files'
+-    buildToolsVersion = '37.0.0'
+-    compileSdk = 37
+-    compileSdkMinor = 2
+-    ndkVersion '30.0.16248370'
++    buildToolsVersion = '36.0.0'
++    compileSdk = 36
++    ndkVersion '27.2.12479018'
+     defaultConfig {
+         applicationId 'com.shinigima.sgexplorer'
