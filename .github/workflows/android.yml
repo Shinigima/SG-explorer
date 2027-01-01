@@ -45,8 +45,7 @@ jobs:
         run: |
           git clone --filter=blob:none https://github.com/zhanghai/MaterialFiles.git source
           git -C source checkout 93c333960aa897836ba3f215a19d0cb0de494db1
-          base64 -d patches/sg-explorer.patch.xz.b64 | xz -dc | git -C source apply -
-          git -C source apply "$GITHUB_WORKSPACE/patches/android-sdk-36.patch"
+          cat "$GITHUB_WORKSPACE"/patches/sg-explorer/part*.b64 | base64 -d | xz -dc | git -C source apply -
 
       - name: Test Rust checksum engine
         working-directory: source
