@@ -1,0 +1,11 @@
+diff --git a/app/build.gradle b/app/build.gradle
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -213,6 +213,7 @@ android.sourceSets.main.jniLibs.srcDir(rustJniLibsDir.get().asFile)
+ 
+ tasks.register('buildRustCore', Exec) {
+     def outputDir = rustJniLibsDir.get().asFile
++    workingDir rootProject.file('rust_core')
+     inputs.files(fileTree("${rootDir}/rust_core"))
+     inputs.file(rootProject.file('.cargo/config.toml'))
+     outputs.dir(outputDir)
