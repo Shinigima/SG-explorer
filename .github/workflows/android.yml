@@ -3,6 +3,8 @@ name: Android APK
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -49,6 +51,7 @@ jobs:
           git -C source apply "$GITHUB_WORKSPACE/patches/gradle-compat.patch"
           git -C source apply "$GITHUB_WORKSPACE/patches/cargo-working-dir.patch"
           git -C source apply "$GITHUB_WORKSPACE/patches/androidx-api36.patch"
+          git -C source apply "$GITHUB_WORKSPACE/patches/disable-firebase.patch"
 
       - name: Test Rust checksum engine
         working-directory: source
