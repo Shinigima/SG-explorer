@@ -1,0 +1,78 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK and NDK
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;30.0.16248370"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+
+      - name: Fetch pinned Material Files source and apply SG Explorer patch
+        run: |
+          git clone --filter=blob:none https://github.com/zhanghai/MaterialFiles.git source
+          git -C source checkout 93c333960aa897836ba3f215a19d0cb0de494db1
+          base64 -d patches/sg-explorer.patch.xz.b64 | xz -dc | git -C source apply -
+
+      - name: Test Rust checksum engine
+        working-directory: source
+        run: cargo test --manifest-path rust_core/Cargo.toml
+
+      - name: Build minified release APK
+        working-directory: source
+        run: ./gradlew --no-daemon clean assembleRelease
+
+      - name: Verify APK contents
+        working-directory: source
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          test -s "$APK"
+          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libsg_explorer_core.so'
+          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libhiddenapi.so'
+          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libsyscall.so'
+          if unzip -l "$APK" | grep -Eq 'lib/(armeabi-v7a|x86|x86_64)/'; then
+            echo 'Unexpected non-ARM64 native library found' >&2
+            exit 1
+          fi
+          echo "APK_BYTES=$(stat -c%s "$APK")" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum "$APK" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SG-Explorer-arm64-release
+          path: source/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
