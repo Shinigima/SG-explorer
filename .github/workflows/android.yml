@@ -47,6 +47,7 @@ jobs:
           git -C source checkout 93c333960aa897836ba3f215a19d0cb0de494db1
           cat "$GITHUB_WORKSPACE"/patches/sg-explorer/part*.b64 | base64 -d | xz -dc | git -C source apply -
           git -C source apply "$GITHUB_WORKSPACE/patches/gradle-compat.patch"
+          git -C source apply "$GITHUB_WORKSPACE/patches/cargo-working-dir.patch"
 
       - name: Test Rust checksum engine
         working-directory: source
